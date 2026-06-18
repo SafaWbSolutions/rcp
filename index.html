@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ration Card Maker & Precision Print Tool | rcp.bis24.in</title>
+    <meta name="description" content="Jharkhand Ration Card Maker - Form fill karke card banayein aur exact size me print karein. Front-back alignment calibration system.">
+    <meta name="keywords" content="jharkhand ration card maker, ration card print, pds card print, duplicate ration card, राशन कार्ड प्रिंट">
+    <meta name="author" content="RCP Tool">
+    <meta name="theme-color" content="#1a1a2e">
+    <link rel="canonical" href="https://rcp.bis24.in/">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- External Libraries (CDN) -->
+    <!-- PDF.js loaded dynamically by pdf-handler.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    
+    <!-- Our Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="site-header no-print">
+        <div class="header-container">
+            <a href="/" class="logo">
+                <span class="logo-icon">🪪</span>
+                <span class="logo-text">Ration<span class="logo-highlight">Card</span>Tool</span>
+            </a>
+            <nav class="main-nav">
+                <a href="#" class="nav-link active" data-tab="maker">🏠 कार्ड बनाएं</a>
+                <a href="#" class="nav-link" data-tab="printer">🖨️ PDF प्रिंट</a>
+                <a href="#" class="nav-link" data-tab="calibrate">🎯 कैलिब्रेशन</a>
+            </nav>
+            <div class="header-actions">
+                <button class="btn-icon" id="themeToggle" title="Theme">🌙</button>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== HERO BANNER ==================== -->
+    <section class="hero-banner no-print" id="heroBanner">
+        <div class="hero-content">
+            <div class="hero-badge">✨ Jharkhand PDS Card Tool</div>
+            <h1>अपना <span class="gradient-text">राशन कार्ड</span> बनाएं और प्रिंट करें</h1>
+            <p class="hero-subtitle">Form भरें → Live Preview देखें → Exact Size में Print करें — Front-Back Perfect Alignment</p>
+            <div class="hero-stats">
+                <div class="stat"><span class="stat-num">0.1mm</span><span class="stat-label">Precision</span></div>
+                <div class="stat"><span class="stat-num">A4</span><span class="stat-label">Paper Size</span></div>
+                <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Free Tool</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="main-content no-print-ui">
+
+        <!-- ========== TAB 1: CARD MAKER ========== -->
+        <section class="tab-panel active" id="tabMaker">
+            <div class="maker-layout">
+                
+                <!-- LEFT: Form Panel -->
+                <div class="form-panel">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <h2>📝 कार्ड विवरण भरें</h2>
+                            <div class="panel-actions">
+                                <button class="btn-sm btn-outline" id="btnClearForm">🗑️ Clear</button>
+                                <button class="btn-sm btn-outline" id="btnLoadSaved">📂 Load</button>
+                                <button class="btn-sm btn-primary" id="btnSaveForm">💾 Save</button>
+                            </div>
+                        </div>
+
+                        <!-- Section 1: Card Details -->
+                        <div class="form-section">
+                            <div class="section-title">
+                                <span class="section-num">1</span>
+                                कार्ड विवरण (Card Details)
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="rcNumber">राशन कार्ड संख्या <span class="req">*</span></label>
+                                    <input type="text" id="rcNumber" placeholder="Ex: 202000860130" maxlength="20">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cardType">कार्ड का प्रकार <span class="req">*</span></label>
+                                    <select id="cardType">
+                                        <option value="">-- चुनें --</option>
+                                        <option value="PHH">PHH (प्राथमिकता)</option>
+                                        <option value="AAY">AAY (अंत्योदय)</option>
+                                        <option value="NPHH">NPHH (गैर-प्राथमिकता)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cardColor">कार्ड का रंग <span class="req">*</span></label>
+                                    <div class="color-picker" id="colorPicker">
+                                        <label class="color-option active" data-color="green">
+                                            <input type="radio" name="cardColor" value="green" checked>
+                                            <span class="color-swatch green"></span>
+                                            <span>हरा (Green)</span>
+                                        </label>
+                                        <label class="color-option" data-color="red">
+                                            <input type="radio" name="cardColor" value="red">
+                                            <span class="color-swatch red"></span>
+                                            <span>लाल (Red)</span>
+                                        </label>
+                                        <label class="color-option" data-color="yellow">
+                                            <input type="radio" name="cardColor" value="yellow">
+                                            <span class="color-swatch yellow"></span>
+                                            <span>पीला (Yellow)</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="district">जिला <span class="req">*</span></label>
+                                    <select id="district">
+                                        <option value="">-- जिला चुनें --</option>
+                                        <option value="Ranchi">रांची (Ranchi)</option>
+                                        <option value="Dhanbad">धनबाद (Dhanbad)</option>
+                                        <option value="Jamshedpur">जमशेदपुर (Jamshedpur)</option>
+                                        <option value="Bokaro">बोकारो (Bokaro)</option>
+                                        <option value="Deoghar">देवघर (Deoghar)</option>
+                                        <option value="Hazaribagh">हजारीबाग (Hazaribagh)</option>
+                                        <option value="Giridih">गिरिडीह (Giridih)</option>
+                                        <option value="Ramgarh">रामगढ़ (Ramgarh)</option>
+                                        <option value="Dumka">दुमका (Dumka)</option>
+                                        <option value="Palamu">पलामू (Palamu)</option>
+                                        <option value="Garhwa">गढ़वा (Garhwa)</option>
+                                        <option value="Chatra">चतरा (Chatra)</option>
+                                        <option value="Koderma">कोडरमा (Koderma)</option>
+                                        <option value="Godda">गोड्डा (Godda)</option>
+                                        <option value="Sahebganj">साहेबगंज (Sahebganj)</option>
+                                        <option value="Pakur">पाकुड़ (Pakur)</option>
+                                        <option value="Jamtara">जामताड़ा (Jamtara)</option>
+                                        <option value="Latehar">लातेहार (Latehar)</option>
+                                        <option value="Lohardaga">लोहरदगा (Lohardaga)</option>
+                                        <option value="Gumla">गुमला (Gumla)</option>
+                                        <option value="Simdega">सिमडेगा (Simdega)</option>
+                                        <option value="West Singhbhum">पश्चिमी सिंहभूम</option>
+                                        <option value="East Singhbhum">पूर्वी सिंहभूम</option>
+                                        <option value="Seraikela Kharsawan">सरायकेला खरसावाँ</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="block">ब्लॉक / नगर</label>
+                                    <input type="text" id="block" placeholder="ब्लॉक का नाम">
+                                </div>
+                                <div class="form-group">
+                                    <label for="village">गाँव / वार्ड</label>
+                                    <input type="text" id="village" placeholder="गाँव या वार्ड">
+                                </div>
+                                <div class="form-group">
+                                    <label for="fpsName">FPS / Dealer Name</label>
+                                    <input type="text" id="fpsName" placeholder="डीलर का नाम">
+                                </div>
+                                <div class="form-group">
+                                    <label for="scheme">योजना</label>
+                                    <select id="scheme">
+                                        <option value="पूर्वविक्ताप्राप्त गृहस्थी योजना">पूर्वविक्ताप्राप्त गृहस्थी योजना</option>
+                                        <option value="अन्त्योदय अन्न योजना">अन्त्योदय अन्न योजना</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Card Holder Details -->
+                        <div class="form-section">
+                            <div class="section-title">
+                                <span class="section-num">2</span>
+                                कार्डधारी विवरण (Card Holder)
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="holderName">कार्डधारी का नाम <span class="req">*</span></label>
+                                    <input type="text" id="holderName" placeholder="पूरा नाम">
+                                </div>
+                                <div class="form-group">
+                                    <label for="fatherName">पिता / पति का नाम</label>
+                                    <input type="text" id="fatherName" placeholder="पिता या पति का नाम">
+                                </div>
+                                <div class="form-group">
+                                    <label for="aadhaarMain">आधार संख्या</label>
+                                    <input type="text" id="aadhaarMain" placeholder="XXXX XXXX XXXX" maxlength="14">
+                                </div>
+                                <div class="form-group">
+                                    <label for="mobile">मोबाइल नंबर</label>
+                                    <input type="text" id="mobile" placeholder="10 अंक" maxlength="10">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="address">पता</label>
+                                    <textarea id="address" rows="2" placeholder="पूरा पता लिखें"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Family Members -->
+                        <div class="form-section">
+                            <div class="section-title">
+                                <span class="section-num">3</span>
+                                परिवार के सदस्य (Family Members)
+                            </div>
+                            <div class="members-table-wrap">
+                                <table class="members-table" id="membersTable">
+                                    <thead>
+                                        <tr>
+                                            <th>क्र.</th>
+                                            <th>पूरा नाम</th>
+                                            <th>रिश्ता</th>
+                                            <th>लिंग</th>
+                                            <th>उम्र</th>
+                                            <th>आधार नं.</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="membersBody">
+                                        <!-- Dynamic rows added by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn-add-member" id="btnAddMember">
+                                <span>+</span> सदस्य जोड़ें (Add Member)
+                            </button>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="form-actions">
+                            <button class="btn-large btn-gradient" id="btnGenerateCard">
+                                ✨ कार्ड बनाएं (Generate Card)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Preview Panel -->
+                <div class="preview-panel">
+                    <div class="panel-card sticky-preview">
+                        <div class="panel-header">
+                            <h2>👁️ Live Preview</h2>
+                            <div class="preview-tabs">
+                                <button class="prev-tab active" data-preview="front">Front</button>
+                                <button class="prev-tab" data-preview="back">Back</button>
+                                <button class="prev-tab" data-preview="inner-left">Inner-L</button>
+                                <button class="prev-tab" data-preview="inner-right">Inner-R</button>
+                                <button class="prev-tab" data-preview="month">Month</button>
+                            </div>
+                        </div>
+                        <div class="preview-container" id="previewContainer">
+                            <!-- Preview cards rendered by JS -->
+                            <div class="preview-card-wrapper" id="previewWrapper">
+                                <div class="preview-placeholder">
+                                    <span>📝</span>
+                                    <p>फॉर्म भरें — यहाँ कार्ड दिखेगा</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="preview-actions">
+                            <div class="preview-size-info">
+                                <span id="currentSize">15.6 × 11.3 cm</span>
+                            </div>
+                            <div class="preview-btns">
+                                <button class="btn-sm btn-outline" id="btnDownloadPDF">📥 PDF Download</button>
+                                <button class="btn-sm btn-primary" id="btnPrintCard">🖨️ Print</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 2: PDF PRINTER ========== -->
+        <section class="tab-panel" id="tabPrinter">
+            <div class="printer-layout">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <h2>📄 PDF Upload & Precision Print</h2>
+                    </div>
+
+                    <!-- Upload Area -->
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📁</div>
+                        <h3>PDF फ़ाइल अपलोड करें</h3>
+                        <p>Drag & Drop या Click करें</p>
+                        <input type="file" id="pdfFileInput" accept=".pdf" hidden>
+                        <button class="btn-outline" id="btnBrowsePdf">Browse File</button>
+                    </div>
+
+                    <!-- PDF Pages Grid -->
+                    <div class="pdf-pages-grid" id="pdfPagesGrid" style="display:none;">
+                        <h3>📄 Pages — Select करें:</h3>
+                        <div class="pages-container" id="pagesContainer">
+                            <!-- PDF page thumbnails rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Page Assignment -->
+                    <div class="page-assignment" id="pageAssignment" style="display:none;">
+                        <h3>🏷️ Page Assignment</h3>
+                        <div class="assign-grid">
+                            <div class="assign-item">
+                                <label>Front Page:</label>
+                                <select id="assignFront"><option value="">-- Select --</option></select>
+                            </div>
+                            <div class="assign-item">
+                                <label>Back Page:</label>
+                                <select id="assignBack"><option value="">-- Select --</option></select>
+                            </div>
+                            <div class="assign-item">
+                                <label>Month Page (Left):</label>
+                                <select id="assignMonthL"><option value="">-- Select --</option></select>
+                            </div>
+                            <div class="assign-item">
+                                <label>Month Page (Right):</label>
+                                <select id="assignMonthR"><option value="">-- Select --</option></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Size Selector -->
+                    <div class="size-selector" id="sizeSelector" style="display:none;">
+                        <h3>📐 Card Size</h3>
+                        <div class="size-options">
+                            <label class="size-option active">
+                                <input type="radio" name="printSize" value="card" checked>
+                                <div class="size-box">
+                                    <strong>Front / Back</strong>
+                                    <span>15.6 × 11.3 cm</span>
+                                </div>
+                            </label>
+                            <label class="size-option">
+                                <input type="radio" name="printSize" value="month">
+                                <div class="size-box">
+                                    <strong>Month Page</strong>
+                                    <span>11 × 15.4 cm</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Crop & Position Canvas -->
+                    <div class="crop-area" id="cropArea" style="display:none;">
+                        <h3>✂️ Crop & Position — Drag करें</h3>
+                        <div class="crop-canvas-container">
+                            <canvas id="cropCanvas"></canvas>
+                            <div class="crop-frame" id="cropFrame"></div>
+                        </div>
+                        <div class="crop-controls">
+                            <label>Zoom: <input type="range" id="cropZoom" min="50" max="200" value="100">
+                            <span id="zoomValue">100%</span></label>
+                            <button class="btn-sm btn-outline" id="btnResetCrop">↺ Reset</button>
+                        </div>
+                    </div>
+
+                    <!-- Print Flow -->
+                    <div class="print-flow" id="printFlow" style="display:none;">
+                        <h3>🖨️ Print Flow (Manual Duplex)</h3>
+                        <div class="print-steps">
+                            <div class="print-step active" data-step="1">
+                                <div class="step-num">1</div>
+                                <div class="step-info">
+                                    <h4>Front Page Print करें</h4>
+                                    <p>A4 paper load करें, 100% scale पर print करें</p>
+                                    <button class="btn-primary" id="btnPrintFront">🖨️ Front Print</button>
+                                </div>
+                            </div>
+                            <div class="print-step" data-step="2">
+                                <div class="step-num">2</div>
+                                <div class="step-info">
+                                    <h4>Paper को Flip करें</h4>
+                                    <p>Printed paper को उठाएं और <strong>Long Edge</strong> से flip करके वापस tray में रखें</p>
+                                    <div class="flip-guide">
+                                        <div class="flip-animation">
+                                            <div class="paper-front">FRONT ✓</div>
+                                            <div class="paper-arrow">⟲ FLIP</div>
+                                            <div class="paper-back">BACK</div>
+                                        </div>
+                                    </div>
+                                    <button class="btn-outline" id="btnFlipDone">✅ Flip Done — Next</button>
+                                </div>
+                            </div>
+                            <div class="print-step" data-step="3">
+                                <div class="step-num">3</div>
+                                <div class="step-info">
+                                    <h4>Back Page Print करें</h4>
+                                    <p>Calibration offset automatically applied: <strong id="offsetDisplay">X: 0mm, Y: 0mm</strong></p>
+                                    <button class="btn-primary" id="btnPrintBack">🖨️ Back Print (Offset Applied)</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 3: CALIBRATION ========== -->
+        <section class="tab-panel" id="tabCalibrate">
+            <div class="calibrate-layout">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <h2>🎯 Printer Calibration — Front/Back Alignment Fix</h2>
+                    </div>
+
+                    <div class="calibrate-intro">
+                        <div class="info-box">
+                            <h3>🔧 यह क्या है?</h3>
+                            <p>जब आप Front और Back print करते हैं तो <strong>0.3-0.4 cm का offset</strong> आता है। 
+                            यह Calibration Tool आपके printer के offset को measure करके <strong>automatically correct</strong> करता है।</p>
+                            <p><strong>एक बार calibrate करें → हमेशा perfect alignment!</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Printer Profile -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <span class="section-num">1</span>
+                            Printer Profile
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="printerName">Printer का नाम</label>
+                                <input type="text" id="printerName" placeholder="Ex: HP LaserJet 1020" value="">
+                            </div>
+                            <div class="form-group">
+                                <label for="savedPrinters">Saved Printers</label>
+                                <select id="savedPrinters">
+                                    <option value="">-- New Printer --</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Print Test Page -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <span class="section-num">2</span>
+                            Test Page Print करें
+                        </div>
+                        <p class="section-desc">यह crosshair test page print करें — <strong>दोनों तरफ (duplex manual)</strong>. 
+                        पहले front print करें, फिर paper flip करके back print करें।</p>
+                        <button class="btn-primary" id="btnPrintTestPage">🖨️ Calibration Test Page Print</button>
+                    </div>
+
+                    <!-- Step 2: Measure & Enter Offset -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <span class="section-num">3</span>
+                            Offset Measure करें
+                        </div>
+                        <div class="measure-guide">
+                            <div class="guide-step">
+                                <span class="guide-icon">💡</span>
+                                <p>Print हुआ page लें, <strong>रोशनी के सामने</strong> रखें (light ke samne hold करें)</p>
+                            </div>
+                            <div class="guide-step">
+                                <span class="guide-icon">📏</span>
+                                <p>Front और Back के crosshair (✚) marks देखें — कितना shift हुआ है ruler से measure करें</p>
+                            </div>
+                            <div class="guide-step">
+                                <span class="guide-icon">✏️</span>
+                                <p>नीचे offset values भरें (mm में) — <strong>positive = right/down shift, negative = left/up shift</strong></p>
+                            </div>
+                        </div>
+                        
+                        <div class="offset-controls">
+                            <div class="offset-group">
+                                <label>↔️ X Offset (Left-Right) mm</label>
+                                <div class="offset-input-group">
+                                    <button class="offset-btn" data-axis="x" data-dir="-1">◀ -0.1</button>
+                                    <input type="number" id="offsetX" value="0" step="0.1" min="-10" max="10">
+                                    <button class="offset-btn" data-axis="x" data-dir="1">+0.1 ▶</button>
+                                </div>
+                                <span class="offset-hint">Back page left जा रहा? → Positive value डालें</span>
+                            </div>
+                            <div class="offset-group">
+                                <label>↕️ Y Offset (Top-Bottom) mm</label>
+                                <div class="offset-input-group">
+                                    <button class="offset-btn" data-axis="y" data-dir="-1">▲ -0.1</button>
+                                    <input type="number" id="offsetY" value="0" step="0.1" min="-10" max="10">
+                                    <button class="offset-btn" data-axis="y" data-dir="1">+0.1 ▼</button>
+                                </div>
+                                <span class="offset-hint">Back page ऊपर जा रहा? → Positive value डालें</span>
+                            </div>
+                        </div>
+
+                        <div class="calibrate-actions">
+                            <button class="btn-gradient btn-large" id="btnSaveCalibration">💾 Calibration Save करें</button>
+                            <button class="btn-outline" id="btnPrintVerify">🖨️ Verify Print (Check करें)</button>
+                        </div>
+
+                        <div class="saved-status" id="savedStatus" style="display:none;">
+                            ✅ Calibration saved! अब सभी Back page prints में offset auto-correct होगा।
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== PRINT AREA (Hidden on screen, visible on print) ==================== -->
+    <div class="print-area" id="printArea">
+        <!-- Dynamically filled by JS before printing -->
+    </div>
+
+    <!-- ==================== CALIBRATION TEST PAGE (for printing) ==================== -->
+    <div class="print-area" id="calibrationPrintArea">
+        <!-- Calibration crosshair page rendered by JS -->
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== MODAL ==================== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">✕</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="site-footer no-print">
+        <div class="footer-content">
+            <p class="disclaimer">⚠️ यह टूल केवल डुप्लिकेट प्रिंट के लिए है। यह कोई सरकारी वेबसाइट नहीं है।<br>
+            किसी भी गलत उपयोग की जिम्मेदारी उपयोगकर्ता की होगी।</p>
+            <p class="copyright">© 2025 rcp.bis24.in — Ration Card Print Tool | Made with ❤️</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+    <script src="print-engine.js"></script>
+    <script src="pdf-handler.js"></script>
+</body>
+</html>
